@@ -56,7 +56,7 @@ allocator's effect independently of traversal cost (O(n²) for deletion.
 
 ### Interpretation
 
-**Insert (9.88×).** This is a direct measure of the benefits of pooling, which
+**Insert (9.88×).** This directly highlights the benefits of pooling, which
 is mainly for allocation and deallocation. Non-pooled insertion is ~25 ns per 
 node, which is essentially all malloc overhead. On the other hand, the pooled 
 variant averages ~2.5 ns per operation, an entire 10x gap.
@@ -67,18 +67,18 @@ from a list of 100k elements requires roughly 5 billion pointer hops (O(n²)).
 This walk is identical for both variants, so it dilutes the allocator's
 advantage.
 
-The remaining 2× is what I found most interesting. The pool allocates all nodes 
-from a single contiguous array, so a traversal through them is cache-friendly: 
-consecutive nodes are likely on the same cache line or at least the same page. 
-The non-pooled variant's nodes are individually `malloc`'d and scattered across 
-the heap, causing cache misses on most hops. The 2× difference is the cost of 
-that memory locality.
+Still, the existence of a 2× is what I found most interesting. Turns out, the pool 
+allocates all nodes from a single contiguous array, which makes traversal more 
+cache-friendly. Consecutive nodes are likely on the same cache line or at least 
+the same page. The non-pooled variant's nodes are individually `malloc`'d and 
+scattered across the heap, causing cache misses on most hops. The 2× difference is 
+the cost of that memory locality.
 
-**Overall.** The two-phase result is more informative than the combined number. 
-Pool allocation is most useful for high-frequency short-lived operations — 
-spawning bullets, particles, and events — where the allocator cost is the 
-workload. In workloads dominated by traversal (like this benchmark's delete 
-phase), the allocator matters less than memory layout.
+**Overall.** Splitting the results into two-phases is more informative than the 
+combined number. Pool allocation is most useful for high-frequency, short-lived 
+operations — such as spawning bullets, particles, and events — where the allocator 
+cost is the workload. In workloads dominated by traversal (like this benchmark's 
+delete phase), the allocator matters less than memory layout.
 
 ### Implication for games
 
